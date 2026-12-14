@@ -2,6 +2,8 @@
 #include <WiFi.h>
 #include <esp_now.h>
 #include <esp_mac.h>
+#include <esp_wifi.h>
+
 
 #include <Adafruit_GFX.h>
 #include <Adafruit_SH110X.h>
@@ -17,6 +19,7 @@
 #define OLED_ADDRESS 0x3C
 #define GPS_RX       16   // ESP32 RX <- GPS TX
 #define GPS_TX       17   // ESP32 TX -> GPS RX
+#define ESPNOW_CHANNEL 1   // must equal the ch= value in Node 2's [debug] line
 
 // ================= ESP-NOW PEER =================
 uint8_t node2Mac[] = {0x20, 0x50, 0x0D, 0xCE, 0xBC, 0x10};   // Node 2 (gateway)
@@ -143,6 +146,16 @@ void setup() {
 
   // ---- ESP-NOW ----
   WiFi.mode(WIFI_STA);
+
+esp_wifi_set_promiscuous(true);
+esp_wifi_set_channel(ESPNOW_CHANNEL, WIFI_SECOND_CHAN_NONE);
+esp_wifi_set_promiscuous(false);
+
+uint8_t ch; wifi_second_chan_t sc;
+esp_wifi_get_channel(&ch, &sc);
+Serial.printf("Node 1 radio channel: %u\n", ch);
+
+
   printMac("Node 1");
   Serial.printf("sizeof(TelemetryPacket_t) = %u bytes\n", (unsigned)sizeof(TelemetryPacket_t));
   Serial.printf("sizeof(CommandPacket_t)   = %u bytes\n", (unsigned)sizeof(CommandPacket_t));
