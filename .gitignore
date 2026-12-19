@@ -2,3 +2,5 @@
 config.h
 secrets.h
 *.bak
+.env
+secrets.py
